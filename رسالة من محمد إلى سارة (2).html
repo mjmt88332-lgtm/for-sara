@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رسالة خاصة إلى سارة ✨</title>
+    <!-- تحميل خط Cairo و Tajawal و Great Vibes و Amiri من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Cairo:wght@400;600;700;800&family=Great+Vibes&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* إعدادات الخطوط والمتغيرات الأساسية */
+        :root {
+            --pink-bg-start: #ffd6e7;
+            --pink-bg-end: #ffe8f2;
+            --sky-bg-start: #87CEEB;
+            --sky-bg-end: #E0F6FF;
+            --fuchsia-main: #e91e63;
+            --fuchsia-bright: #ff1493;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, var(--pink-bg-start) 0%, var(--pink-bg-end) 100%);
+            transition: background 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #3b1d2a;
+        }
+
+        /* حالة السماء الزرقاء في صفحة الاعتراف */
+        body.sky-theme {
+            background: linear-gradient(180deg, #7ec8e8 0%, #bce6f7 50%, #e6f7ff 100%);
+            color: #1e293b;
+        }
+
+        /* حاوية العناصر المتحركة بالخلفية (قلوب / غيوم) */
+        #ambient-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* حركة تطاير القلوب الصغيرة */
+        .floating-heart {
+            position: absolute;
+            bottom: -40px;
+            user-select: none;
+            animation: floatUp linear forwards;
+            opacity: 0.85;
+            filter: drop-shadow(0 2px 4px rgba(233, 30, 99, 0.2));
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-50vh) translateX(18px) rotate(12deg) scale(1);
+            }
+            85% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-115vh) translateX(-15px) rotate(-12deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* حركة الغيوم في السماء */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 100px;
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.6);
+            animation: driftCloud linear infinite;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        body.sky-theme .cloud {
+            opacity: 0.92;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud::before {
+            width: 55%;
+            height: 140%;
+            top: -55%;
+            left: 15%;
+        }
+
+        .cloud::after {
+            width: 40%;
+            height: 110%;
+            top: -35%;
+            right: 15%;
+        }
+
+        @keyframes driftCloud {
+            0% {
+                transform: translateX(-250px);
+            }
+            100% {
+                transform: translateX(calc(100vw + 250px));
+            }
+        }
+
+        /* انتقالات الشاشات السلسة */
+        .screen {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            transform: translateY(22px) scale(0.98);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .screen.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* تأخير ظهور الزر الأول بعد ثانيتين */
+        .delayed-reveal {
+            opacity: 0;
+            transform: translateY(18px) scale(0.92);
+            pointer-events: none;
+            transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .delayed-reveal.shown {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* أزرار فوشي نابضة بالحياة */
+        .btn-fuchsia {
+            background: linear-gradient(135deg, #ff1493 0%, #e91e63 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            box-shadow: 0 10px 25px rgba(233, 30, 99, 0.35), 0 0 0 0 rgba(255, 20, 147, 0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-fuchsia:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 14px 30px rgba(233, 30, 99, 0.45);
+        }
+
+        .btn-fuchsia:active {
+            transform: translateY(1px) scale(0.97);
+        }
+
+        /* زر المفاجأة بلون زهري وبني فاتح */
+        .btn-pink-brown {
+            background: linear-gradient(135deg, #f48fb1 0%, #d7a887 55%, #b88463 100%);
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            border-radius: 9999px;
+            box-shadow: 0 10px 25px rgba(184, 132, 99, 0.35), 0 4px 12px rgba(244, 143, 177, 0.3);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .btn-pink-brown:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 14px 30px rgba(184, 132, 99, 0.45), 0 6px 16px rgba(244, 143, 177, 0.4);
+        }
+
+        .btn-pink-brown:active {
+            transform: translateY(1px) scale(0.97);
+        }
+
+        /* خط أنيق لعبارة Seni seviyorum و بحبك */
+        .fancy-turkish-text {
+            font-family: 'Great Vibes', cursive;
+            background: linear-gradient(135deg, #be185d 0%, #e11d48 50%, #9f1239 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.18));
+        }
+
+        .fancy-arabic-love {
+            font-family: 'Amiri', 'Cairo', serif;
+        }
+
+        /* نبض خفيف للزر الرئيسي */
+        .pulse-glow {
+            animation: softPulse 2.4s infinite;
+        }
+
+        @keyframes softPulse {
+            0%, 100% {
+                box-shadow: 0 10px 25px rgba(233, 30, 99, 0.35), 0 0 0 0 rgba(255, 20, 147, 0.45);
+            }
+            50% {
+                box-shadow: 0 12px 28px rgba(233, 30, 99, 0.45), 0 0 0 12px rgba(255, 20, 147, 0);
+            }
+        }
+
+        /* بطاقة زجاجية أنيقة */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 28px;
+            box-shadow: 0 20px 45px rgba(190, 24, 93, 0.12);
+        }
+
+        body.sky-theme .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 20px 50px rgba(14, 116, 144, 0.15);
+        }
+
+        /* أزرار الخيارات في الأسئلة */
+        .option-btn {
+            background: #ffffff;
+            color: #be185d;
+            border: 2px solid #fbcfe8;
+            border-radius: 20px;
+            font-weight: 700;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 16px rgba(233, 30, 99, 0.08);
+            cursor: pointer;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff1493 0%, #e91e63 100%);
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 22px rgba(233, 30, 99, 0.28);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        /* رسالة الرد الفوري بعد الإجابة */
+        .feedback-pop {
+            opacity: 0;
+            transform: scale(0.85) translateY(10px);
+            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .feedback-pop.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* تنسيق رسالة الاعتراف الطويلة */
+        .confession-text {
+            white-space: pre-line;
+            line-height: 2.05;
+            font-size: 1.06rem;
+            color: #1e293b;
+            text-align: right;
+        }
+
+        @media (min-width: 640px) {
+            .confession-text {
+                font-size: 1.14rem;
+                line-height: 2.15;
+            }
+        }
+
+        /* إطار الصورة الختامية */
+        .photo-frame {
+            position: relative;
+            border-radius: 24px;
+            padding: 10px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            box-shadow: 0 15px 35px rgba(2, 132, 199, 0.18);
+            border: 2px solid rgba(186, 230, 253, 0.9);
+        }
+
+        /* زر التحكم بالصوت العائم */
+        .audio-control {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(233, 30, 99, 0.2);
+            border-radius: 9999px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #be185d;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        body.sky-theme .audio-control {
+            color: #0369a1;
+            border-color: rgba(3, 105, 161, 0.2);
+        }
+
+        .audio-control:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- طبقة الخلفية المتحركة (القلوب والغيوم) -->
+    <div id="ambient-layer" aria-hidden="true"></div>
+
+    <!-- زر التحكم بالموسيقى (يظهر بعد بدء التجربة) -->
+    <button id="audioToggleBtn" class="audio-control hidden" onclick="toggleAudio()" title="تشغيل / إيقاف الصوت">
+        <span id="audioIcon">🔊</span>
+        <span id="audioLabel">الموسيقى تعمل</span>
+    </button>
+
+    <!-- ملفات الصوت (ضع song1.mp3 و song2.mp3 بجانب ملف index.html) -->
+    <audio id="song1" src="song1.mp3" preload="auto" loop></audio>
+    <audio id="song2" src="song2.mp3" preload="auto" loop></audio>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 1: شاشة البداية (قلوب متطايرة + زر يظهر بعد ثانيتين) -->
+    <!-- ========================================================= -->
+    <section id="screen-1" class="screen active visible">
+        <div id="intro-cta" class="delayed-reveal flex flex-col items-center text-center px-4">
+            <button onclick="startJourney()" class="btn-fuchsia pulse-glow px-8 py-4 sm:px-10 sm:py-5 text-xl sm:text-2xl font-extrabold tracking-wide">
+                رسالة من محمد مخصصة إلك
+            </button>
+            <p class="mt-4 text-base sm:text-lg font-bold text-pink-800/80 animate-bounce">
+                اضغط على الزر
+            </p>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 2: رسالة الـ 6 أيام وزر الدخول للأسئلة -->
+    <!-- ========================================================= -->
+    <section id="screen-2" class="screen">
+        <div class="glass-card max-w-lg w-full p-7 sm:p-10 text-center">
+            <div class="text-4xl mb-4">💌✨</div>
+            <p class="text-xl sm:text-2xl font-bold leading-relaxed text-pink-950 mb-8">
+                6 أيام و انا عم اشتغل على هالرابط كرمال اعتراف صغير يمكن انو يكون معبر عن الشي اللي صممتو إلك
+            </p>
+            <button onclick="goToScreen(3)" class="btn-fuchsia px-7 py-4 sm:px-9 sm:py-4 text-lg sm:text-xl font-bold w-full sm:w-auto">
+                تفضلي اضغطي هون و قرأي يا سارة
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 3: السؤال الأول (فرع الفنون) -->
+    <!-- ========================================================= -->
+    <section id="screen-3" class="screen">
+        <div class="glass-card max-w-lg w-full p-7 sm:p-10 text-center">
+            <p class="text-base sm:text-lg font-bold text-pink-700 bg-pink-100/80 rounded-2xl py-3 px-4 mb-6">
+                قبل ما نبلش في كم سؤال 😂 بحكم إنو انا بسأل كتير🙂
+            </p>
+
+            <div class="text-xs font-bold text-pink-500 mb-2">السؤال 1 من 3</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-pink-950 mb-7 leading-snug">
+                دخلتي فرع الفنون عن حب ولا انجبرتي على اختيارو
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="q1-options">
+                <button onclick="answerQ1('love')" class="option-btn py-4 px-6 text-lg">
+                    عن حب
+                </button>
+                <button onclick="answerQ1('forced')" class="option-btn py-4 px-6 text-lg">
+                    اجبار
+                </button>
+            </div>
+
+            <!-- رد السؤال الأول -->
+            <div id="q1-feedback" class="feedback-pop mt-6 hidden">
+                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-lg sm:text-xl py-3.5 px-6 rounded-2xl shadow-lg">
+                    <span id="q1-feedback-text"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 4: السؤال الثاني (الشاكرية) -->
+    <!-- ========================================================= -->
+    <section id="screen-4" class="screen">
+        <div class="glass-card max-w-lg w-full p-7 sm:p-10 text-center">
+            <div class="text-xs font-bold text-pink-500 mb-2">السؤال 2 من 3</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-pink-950 mb-8 leading-snug">
+                بتحبي الشاكرية🥲
+            </h2>
+
+            <div class="grid grid-cols-2 gap-4" id="q2-options">
+                <button onclick="answerQ2('yes')" class="option-btn py-4 px-6 text-xl">
+                    اي
+                </button>
+                <button onclick="answerQ2('no')" class="option-btn py-4 px-6 text-xl">
+                    لاء
+                </button>
+            </div>
+
+            <!-- رد السؤال الثاني -->
+            <div id="q2-feedback" class="feedback-pop mt-6 hidden">
+                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-lg sm:text-xl py-3.5 px-6 rounded-2xl shadow-lg">
+                    <span id="q2-feedback-text"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 5: السؤال الثالث (جاهزة تقرأي رسالتك) -->
+    <!-- ========================================================= -->
+    <section id="screen-5" class="screen">
+        <div class="glass-card max-w-lg w-full p-7 sm:p-10 text-center">
+            <div class="text-xs font-bold text-pink-500 mb-2">السؤال 3 من 3</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-pink-950 mb-8 leading-snug">
+                جاهزة تقرأي رسالتك لليوم
+            </h2>
+
+            <div class="grid grid-cols-2 gap-4" id="q3-options">
+                <button onclick="answerQ3()" class="option-btn py-4 px-6 text-xl">
+                    اي
+                </button>
+                <button onclick="answerQ3()" class="option-btn py-4 px-6 text-xl">
+                    لاء
+                </button>
+            </div>
+
+            <!-- رد السؤال الثالث -->
+            <div id="q3-feedback" class="feedback-pop mt-6 hidden">
+                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-lg sm:text-xl py-3.5 px-6 rounded-2xl shadow-lg">
+                    بدك تقرأي مو بكيفك😊🥲
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 6: السماء والغيوم + رسالة الاعتراف الطويلة + الصورة -->
+    <!-- ========================================================= -->
+    <section id="screen-6" class="screen !justify-start py-10 sm:py-14">
+        <div class="glass-card max-w-2xl w-full p-6 sm:p-10 my-auto">
+            <!-- ترويسة الرسالة -->
+            <div class="text-center mb-6 pb-4 border-b border-sky-200/80">
+                <span class="inline-block bg-sky-100 text-sky-700 font-bold text-sm px-4 py-1.5 rounded-full mb-2">
+                    ☁️ من القلب إلى القلب ☁️
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-950">
+                    رسالة اعتراف إلى سارة
+                </h1>
+            </div>
+
+            <!-- نص رسالة الاعتراف الطويلة حرفياً -->
+            <div class="confession-text font-medium mb-10">مرحبا يا سارة كيفك؟
+بعرف إني فاجأتك بهالرسالة، ويمكن تستغربي شوي، بس بصراحة أنا شخص ما بحب اللف والدوران، ولا بحب يضل بقلبي شي ما قلته وأندم عليه بعدين.
+من فترة وأنا عم لاحظ حالي إني عم اهتم بتفاصيلك، وعم انبسط بوجودك وبحكيك، ولقيت حالي معجب بشخصيتك وبعقلك وبكل شي فيكي. الموضوع عندي مو مجرد إعجاب عابر أو تسلية، بالعكس تماماً، أنا شخص بعرف شو بدي، ولما فوت بموضوع بفوت من الباب العريض وبكل مسؤولية وجدية.
+بصراحة، ما لقيت طريقة أذكى أو ألطف من إني اجي و صمملك هالرابط هاد و حط فيه تعب 6 ايام و سهر واحكيلك اللي بقلبي ، لأنك بتستاهلي الوضوح. ما عم اطلب منك جواب هلق ولا بدي اربكك، بس حبيت كون صريح معك من البداية، وإذا بتعطيني فرصة نتعرف على بعض أكتر وبشكل جدي، بكون أسعد إنسان.. وإذا لأ، بضل إلك كل الاحترام والتقدير وبكون كسبت شرف الصراحة معك.
+فكري بالموضوع على مهلك، وخدي وقتك، وأنا ناطر ردك بس تلاقي حالك مرتاحة.
+وقررت اكتبلك هالرسالة بعد تفكير طويل، لأنو في شغلات ما بينسكت عنها، وأنا بصراحة تعبت وأنا مخبي هالشعور وعامل حالي طبيعي.
+الحقيقة إني معجب فيكي كتير، وبشوف فيكي البنت اللي أي شب بيتمنى تكون شريكة حياته. اللي شدني إلك مو بس شكلك أو حضورك، اللي شدني إلك هو شخصيتك وتفكيرك متل كلامك مبارحة لما قلتيلي اللي بدو ياني بيعرف كيف بيوصلي انتي بنت جدا محترمة و كل الشكر لعيلتك على هيك ترباية والله اللي بيخلوا الواحد يحس بالراحة. أنا شب بعرف قيمة الكلمة وقدر المسؤولية، ولما قررت احكي معك، قررت لأني شايف فيكي شي حقيقي ومستعد كون قد هالخطوة من أولها لآخرها.
+يمكن رسالتي طويلة شوي، بس ما حبيت اختصر شعور حلو بكم كلمة سريعة. 
+ما في داعي تتوتري أو تستعجلي بالرد، خدي وقتك الكامل، وأنا موجود بأي وقت بتحبي نحكي فيه.
+رح عرفك عن حالي شوي 
+انا محمد جمعة 
+عمري 25 سنة 
+درست كلية التربية الرياضية اختصاص معالحة فيزيائية واصابات ملاعب و مع الاسف ما اشتغلت فيها لأنو شهادتي من الاتحاد الرياضي القديم اللي على زمن النظام البائد و عملولنا تسوية كرمال نسوي شهاداتنا بس ماعملتا 
+و رجعت قررت ادرس مرة تانية 
+وهلق عم ادرس كلية الهندسة المعلوماتية قسم البرمحة والتطوير بالجامعة الافتراضية الفصل الثالث يعني بقي كتير واتخرج
+الي 3 اخوات بنات 
+الكبيرة نجمة درست طب بشري و تخرجت دكتورة و تزوجت على المانيا و هلق عندا بنوتة اسمها هيلن و عم تدرس اختصاص طب عيون 
+الاصغر منى درست تربية و تخرجت و متزوجة هلق 
+الصغيرة اسينات صف عاشر 
+و عندي اخ اكبر مني مانو دارس بس هلق متزوج و مستقر ببيتو 
+انا جدي من النبك و ستي من المعضمية نحنا من سكان الشام 
+النا تقريبا 4 سنين مستقرين ببيتنا بالمعضمية 
+انا كنت اشتغل بالقطيفة بمحل فروج حمرة ضليت تقريبا 7 سنين و تركت كرمال الدراسة 
+كنت مستقر ببيت جدي بالمعضمية وانزل عالشام بايام العطل 
+
+حبيت اشرحلك كل شي عني و عرفك عليي و بس... 
+
+و بالنهاية لما يعترفلك مهندس معلوماتية هيك بتكون النتيجة✨🥲</div>
+
+            <!-- قسم الصورة في آخر الرسالة -->
+            <div class="flex flex-col items-center my-8">
+                <div class="photo-frame max-w-xs sm:max-w-sm w-full overflow-hidden">
+                    <!-- ضع صورة سارة باسم sara.jpg بجانب ملف index.html -->
+                    <img id="saraPhoto"
+                         src="sara.jpg"
+                         alt="سارة"
+                         class="w-full h-auto rounded-2xl object-cover shadow-sm"
+                         onerror="handleImageFallback(this)">
+                    <!-- يظهر هذا العنصر البديل فقط إذا لم يتم وضع ملف sara.jpg بعد -->
+                    <div id="photoPlaceholder" class="hidden flex-col items-center justify-center py-12 px-4 bg-sky-50 rounded-2xl text-center border-2 border-dashed border-sky-200">
+                        <span class="text-5xl mb-3">📸✨</span>
+                        <p class="text-sky-800 font-bold text-sm">مكان صورة سارة (sara.jpg)</p>
+                        <p class="text-sky-600/80 text-xs mt-1">ضع ملف الصورة باسم sara.jpg في نفس المجلد لتظهر هنا</p>
+                    </div>
+                </div>
+                <p class="mt-4 text-center text-lg sm:text-xl font-extrabold text-sky-950 px-2">
+                    (اعذريني لأني سرقت الصورة بس عيونك بجننو😮‍💨❤️‍🩹)
+                </p>
+            </div>
+
+            <!-- زر المفاجأة في نهاية الرسالة وتحت الصورة -->
+            <div class="mt-8 pt-6 border-t border-sky-200/80 flex justify-center">
+                <button onclick="openSurpriseScreen()" class="btn-pink-brown px-8 py-4 text-lg sm:text-xl font-extrabold tracking-wide w-full sm:w-auto">
+                    مفاجئتي إلك🥹
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- الشاشة 7: شاشة المفاجأة الأخيرة (Seni seviyorum + بحبك) -->
+    <!-- ========================================================= -->
+    <section id="screen-7" class="screen !justify-between py-12 sm:py-16">
+        <!-- مساحة علوية للتوازن البصري -->
+        <div class="h-4"></div>
+
+        <!-- بطاقة الاعتراف النهائي في المنتصف -->
+        <div class="glass-card max-w-lg w-full p-8 sm:p-12 text-center my-auto relative overflow-hidden">
+            <div class="text-4xl sm:text-5xl mb-4 animate-bounce">✨💖✨</div>
+
+            <h2 dir="ltr" class="fancy-turkish-text text-5xl sm:text-7xl font-normal py-2 leading-tight select-none">
+                Seni seviyorum
+            </h2>
+
+            <div class="w-24 h-1 bg-gradient-to-r from-pink-300 via-rose-400 to-pink-300 mx-auto my-5 rounded-full"></div>
+
+            <p class="fancy-arabic-love text-4xl sm:text-5xl font-bold text-rose-600 mt-2">
+                بحبك❤
+            </p>
+        </div>
+
+        <!-- أزرار النهاية في أسفل الصفحة: إعادة تشغيل اللعبة أو إنهاء -->
+        <div class="w-full max-w-md mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 px-2">
+            <button onclick="restartGame()" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-600 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer">
+                🔄 إعادة تشغيل اللعبة
+            </button>
+            <button onclick="endGame()" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/90 text-slate-700 border-2 border-pink-200 font-bold text-lg hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 transition-all cursor-pointer">
+                ✨ إنهاء
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- شاشة الوداع عند الضغط على "إنهاء" -->
+    <!-- ========================================================= -->
+    <section id="screen-goodbye" class="screen">
+        <div class="glass-card max-w-md w-full p-8 sm:p-10 text-center">
+            <div class="text-5xl mb-4">🌸☁️</div>
+            <h2 class="text-2xl font-extrabold text-sky-950 mb-3">
+                شكراً لوقتك يا سارة
+            </h2>
+            <p class="text-slate-600 font-medium text-base leading-relaxed mb-6">
+                بتمنالك كل السعادة والتوفيق بحياتك.. يمكنك إغلاق الصفحة الآن ✨
+            </p>
+            <button onclick="restartGame()" class="text-sm font-bold text-sky-600 hover:text-sky-800 underline cursor-pointer">
+                العودة من البداية
+            </button>
+        </div>
+    </section>
+
+    <script>
+        // =========================================================
+        // إدارة الحالة والمتغيرات العامة
+        // =========================================================
+        let currentScreen = 1;
+        let heartInterval = null;
+        let activeAudio = null;
+        let isMuted = false;
+        let revealTimeout = null;
+
+        const song1 = document.getElementById('song1');
+        const song2 = document.getElementById('song2');
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioLabel = document.getElementById('audioLabel');
+        const ambientLayer = document.getElementById('ambient-layer');
+
+        // =========================================================
+        // 1. توليد القلوب المتطايرة في الخلفية الوردية
+        // =========================================================
+        function startHeartsAnimation() {
+            stopAmbientAnimations();
+            ambientLayer.innerHTML = '';
+
+            const heartSymbols = ['❤️', '💖', '💗', '💕', '🩷', '💓'];
+
+            // إنشاء دفعة أولى فورية من القلوب
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => createHeart(heartSymbols), i * 180);
+            }
+
+            // استمرار توليد القلوب بشكل ناعم
+            heartInterval = setInterval(() => {
+                createHeart(heartSymbols);
+            }, 420);
+        }
+
+        function createHeart(symbols) {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+            const leftPos = Math.random() * 96; // نسبة مئوية من العرض
+            const size = 14 + Math.random() * 18; // حجم بين 14px و 32px
+            const duration = 5 + Math.random() * 5; // مدة الصعود بين 5 و 10 ثواني
+
+            heart.style.left = `${leftPos}vw`;
+            heart.style.fontSize = `${size}px`;
+            heart.style.animationDuration = `${duration}s`;
+
+            ambientLayer.appendChild(heart);
+
+            // حذف العنصر بعد انتهاء الحركة للحفاظ على الأداء
+            setTimeout(() => {
+                if (heart && heart.parentNode) {
+                    heart.remove();
+                }
+            }, duration * 1000);
+        }
+
+        // =========================================================
+        // 2. توليد الغيوم المتحركة في السماء (شاشة الاعتراف)
+        // =========================================================
+        function startCloudsAnimation() {
+            stopAmbientAnimations();
+            ambientLayer.innerHTML = '';
+
+            const cloudConfigs = [
+                { top: '8%', width: 140, height: 45, duration: 28, delay: -5 },
+                { top: '20%', width: 190, height: 60, duration: 36, delay: -18 },
+                { top: '38%', width: 120, height: 38, duration: 24, delay: -2 },
+                { top: '55%', width: 210, height: 65, duration: 42, delay: -25 },
+                { top: '72%', width: 150, height: 48, duration: 31, delay: -12 },
+                { top: '85%', width: 175, height: 54, duration: 38, delay: -8 }
+            ];
+
+            cloudConfigs.forEach(cfg => {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.top = cfg.top;
+                cloud.style.width = `${cfg.width}px`;
+                cloud.style.height = `${cfg.height}px`;
+                cloud.style.animationDuration = `${cfg.duration}s`;
+                cloud.style.animationDelay = `${cfg.delay}s`;
+                ambientLayer.appendChild(cloud);
+            });
+        }
+
+        function stopAmbientAnimations() {
+            if (heartInterval) {
+                clearInterval(heartInterval);
+                heartInterval = null;
+            }
+        }
+
+        // =========================================================
+        // 3. التحكم بالصوت والأغاني
+        // =========================================================
+        function playTrack(audioElement) {
+            try {
+                // إيقاف أي أغنية أخرى تعمل حالياً
+                [song1, song2].forEach(track => {
+                    if (track !== audioElement) {
+                        track.pause();
+                        track.currentTime = 0;
+                    }
+                });
+
+                activeAudio = audioElement;
+                audioToggleBtn.classList.remove('hidden');
+
+                if (!isMuted && activeAudio) {
+                    activeAudio.volume = 0.85;
+                    const playPromise = activeAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            updateAudioUI(true);
+                        }).catch(err => {
+                            // في حال عدم وجود ملف mp3 بعد أو منع المتصفح
+                            console.warn('تعذر تشغيل الملف الصوتي تلقائياً:', err);
+                            updateAudioUI(false);
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error('خطأ في نظام الصوت:', e);
+            }
+        }
+
+        function toggleAudio() {
+            if (!activeAudio) return;
+
+            if (activeAudio.paused) {
+                isMuted = false;
+                activeAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+            } else {
+                isMuted = true;
+                activeAudio.pause();
+                updateAudioUI(false);
+            }
+        }
+
+        function updateAudioUI(isPlaying) {
+            if (isPlaying) {
+                audioIcon.textContent = '🔊';
+                audioLabel.textContent = 'الموسيقى تعمل';
+            } else {
+                audioIcon.textContent = '🔇';
+                audioLabel.textContent = 'تشغيل الموسيقى';
+            }
+        }
+
+        function stopAllAudio() {
+            [song1, song2].forEach(track => {
+                track.pause();
+                track.currentTime = 0;
+            });
+            activeAudio = null;
+            audioToggleBtn.classList.add('hidden');
+        }
+
+        // =========================================================
+        // 4. التنقل السلس بين الشاشات
+        // =========================================================
+        function goToScreen(targetNumberOrId) {
+            const currentEl = document.querySelector('.screen.active');
+            const targetId = typeof targetNumberOrId === 'number'
+                ? `screen-${targetNumberOrId}`
+                : targetNumberOrId;
+            const nextEl = document.getElementById(targetId);
+
+            if (!nextEl || currentEl === nextEl) return;
+
+            // إخفاء الشاشة الحالية بسلاسة
+            if (currentEl) {
+                currentEl.classList.remove('visible');
+                setTimeout(() => {
+                    currentEl.classList.remove('active');
+
+                    // إظهار الشاشة الجديدة
+                    nextEl.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    // تفعيل الأنيميشن بعد رسم العنصر
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            nextEl.classList.add('visible');
+                        });
+                    });
+                }, 550);
+            }
+        }
+
+        // =========================================================
+        // 5. أحداث التفاعل لكل خطوة في السيناريو
+        // =========================================================
+
+        // الانتقال من الشاشة 1 إلى الشاشة 2 + تشغيل الأغنية الأولى
+        function startJourney() {
+            playTrack(song1);
+            goToScreen(2);
+        }
+
+        // إجابة السؤال الأول (فرع الفنون)
+        function answerQ1(choice) {
+            disableButtons('q1-options');
+            const feedbackBox = document.getElementById('q1-feedback');
+            const feedbackText = document.getElementById('q1-feedback-text');
+
+            if (choice === 'love') {
+                feedbackText.textContent = 'شاطررة بالحب✨🤭';
+            } else {
+                feedbackText.textContent = 'بس أنا فخور فيكي 🦋❤️‍🩹';
+            }
+
+            feedbackBox.classList.remove('hidden');
+            requestAnimationFrame(() => feedbackBox.classList.add('show'));
+
+            setTimeout(() => {
+                goToScreen(4);
+            }, 1850);
+        }
+
+        // إجابة السؤال الثاني (الشاكرية)
+        function answerQ2(choice) {
+            disableButtons('q2-options');
+            const feedbackBox = document.getElementById('q2-feedback');
+            const feedbackText = document.getElementById('q2-feedback-text');
+
+            if (choice === 'yes') {
+                feedbackText.textContent = 'واااووو متشاركين بالأكلة هاد دليل 🙂🤣';
+            } else {
+                feedbackText.textContent = 'بدي نتفككك😏';
+            }
+
+            feedbackBox.classList.remove('hidden');
+            requestAnimationFrame(() => feedbackBox.classList.add('show'));
+
+            setTimeout(() => {
+                goToScreen(5);
+            }, 1850);
+        }
+
+        // إجابة السؤال الثالث (جاهزة تقرأي رسالتك)
+        function answerQ3() {
+            disableButtons('q3-options');
+            const feedbackBox = document.getElementById('q3-feedback');
+
+            feedbackBox.classList.remove('hidden');
+            requestAnimationFrame(() => feedbackBox.classList.add('show'));
+
+            // بعد عرض الرسالة، التحول للسماء الزرقاء والغيوم وأغنية باين حبيت
+            setTimeout(() => {
+                document.body.classList.add('sky-theme');
+                startCloudsAnimation();
+                playTrack(song2);
+                goToScreen(6);
+            }, 1900);
+        }
+
+        // الانتقال إلى شاشة المفاجأة الأخيرة (Seni seviyorum + بحبك)
+        function openSurpriseScreen() {
+            document.body.classList.remove('sky-theme');
+            startHeartsAnimation();
+            goToScreen(7);
+        }
+
+        function disableButtons(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        // معالجة عدم توفر الصورة بعد في المجلد
+        function handleImageFallback(imgElement) {
+            imgElement.style.display = 'none';
+            const placeholder = document.getElementById('photoPlaceholder');
+            if (placeholder) {
+                placeholder.classList.remove('hidden');
+                placeholder.classList.add('flex');
+            }
+        }
+
+        // =========================================================
+        // 6. إعادة تشغيل اللعبة من البداية أو الإنهاء
+        // =========================================================
+        function restartGame() {
+            // إيقاف الصوت والعودة للخلفية الوردية والقلوب
+            stopAllAudio();
+            isMuted = false;
+            document.body.classList.remove('sky-theme');
+            startHeartsAnimation();
+
+            // إعادة تهيئة أزرار وردود الأسئلة
+            ['q1-options', 'q2-options', 'q3-options'].forEach(id => {
+                const container = document.getElementById(id);
+                if (container) {
+                    container.querySelectorAll('button').forEach(btn => btn.disabled = false);
+                }
+            });
+
+            ['q1-feedback', 'q2-feedback', 'q3-feedback'].forEach(id => {
+                const box = document.getElementById(id);
+                if (box) {
+                    box.classList.remove('show');
+                    box.classList.add('hidden');
+                }
+            });
+
+            // إخفاء زر البداية ثم إظهاره بعد ثانيتين كما في البداية تماماً
+            const introCta = document.getElementById('intro-cta');
+            introCta.classList.remove('shown');
+
+            goToScreen(1);
+
+            if (revealTimeout) clearTimeout(revealTimeout);
+            revealTimeout = setTimeout(() => {
+                introCta.classList.add('shown');
+            }, 2000);
+        }
+
+        function endGame() {
+            stopAllAudio();
+            goToScreen('screen-goodbye');
+
+            // محاولة إغلاق التبويب إذا سمح المتصفح بذلك
+            setTimeout(() => {
+                try {
+                    window.close();
+                } catch (e) {
+                    // المتصفحات تمنع إغلاق التبويب الذي لم يُفتح عبر سكربت، فتبقى شاشة الوداع اللطيفة ظاهرة
+                }
+            }, 1200);
+        }
+
+        // =========================================================
+        // تهيئة الصفحة عند التحميل الأول
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            startHeartsAnimation();
+
+            // إظهار الزر الفوشي بعد ثانيتين بالضبط
+            const introCta = document.getElementById('intro-cta');
+            revealTimeout = setTimeout(() => {
+                introCta.classList.add('shown');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
